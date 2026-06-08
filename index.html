@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>// PROGRESS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0907; --panel:#13110d; --panel-2:#1a160f; --line:#2a2418;
+    --text:#e8e0cf; --muted:#8a8067; --dim:#5c5440;
+    --amber:#ffb000; --amber-soft:#c98a14; --warn:#ff7a18; --danger:#ff3b30; --green:#8bd450;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;
+    line-height:1.5;min-height:100vh;overflow-x:hidden;position:relative}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:radial-gradient(120% 80% at 50% -10%, rgba(255,176,0,.07), transparent 60%),
+      radial-gradient(100% 100% at 50% 50%, transparent 55%, rgba(0,0,0,.55) 100%)}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.35;
+    background:repeating-linear-gradient(to bottom, rgba(255,255,255,.012) 0 1px, transparent 1px 3px)}
+  .wrap{max-width:920px;margin:0 auto;padding:34px 22px 90px;position:relative;z-index:3}
+
+  .topbar{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;
+    border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:26px;animation:fade .6s ease both}
+  .brand{font-family:'IBM Plex Mono',monospace;font-weight:700;letter-spacing:.12em;
+    font-size:13px;color:var(--amber);text-transform:uppercase}
+  .brand span{color:var(--dim)}
+  .clock{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);text-align:right;letter-spacing:.04em}
+  .clock b{color:var(--text);font-weight:500}
+
+  .band{display:grid;grid-template-columns:auto 1fr;gap:16px;margin-bottom:30px;animation:fade .6s ease .08s both}
+  .streak{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);
+    border-radius:14px;padding:18px 22px;text-align:center;min-width:118px;position:relative;overflow:hidden}
+  .streak::before{content:"";position:absolute;inset:0;background:radial-gradient(80% 60% at 50% 0,rgba(255,176,0,.14),transparent 70%)}
+  .streak .n{font-family:'IBM Plex Mono',monospace;font-size:46px;font-weight:700;line-height:1;
+    color:var(--amber);position:relative;letter-spacing:-.02em}
+  .streak .n.cold{color:var(--dim)}
+  .streak .lbl{font-family:'IBM Plex Mono',monospace;font-size:9.5px;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--muted);margin-top:7px;position:relative}
+  .streak .best{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--dim);margin-top:8px;position:relative}
+  .quote{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);
+    border-radius:14px;padding:20px 24px;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+  .quote::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--amber),var(--amber-soft))}
+  .quote .label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.22em;
+    text-transform:uppercase;color:var(--amber-soft);margin-bottom:10px}
+  #quoteText{font-size:19px;font-weight:600;line-height:1.34;letter-spacing:-.01em}
+  .cursor{display:inline-block;width:9px;height:1.05em;background:var(--amber);margin-left:3px;vertical-align:-2px;animation:blink 1.05s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  .tabs{display:flex;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:11px;
+    padding:4px;margin-bottom:24px;width:fit-content;animation:fade .6s ease .14s both}
+  .tab{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--muted);background:transparent;border:none;cursor:pointer;
+    padding:9px 18px;border-radius:8px;transition:.18s}
+  .tab:hover{color:var(--text)}
+  .tab.active{background:var(--amber);color:#1a1305}
+
+  .sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:26px 0 14px}
+  .sec-head:first-child{margin-top:0}
+  .sec-head h2{font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:600;
+    letter-spacing:.14em;text-transform:uppercase;color:var(--text)}
+  .sec-head h2 i{color:var(--amber);font-style:normal}
+  .pill{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);
+    border:1px solid var(--line);border-radius:20px;padding:3px 11px}
+
+  .addrow{display:flex;gap:9px;margin:12px 0 4px;flex-wrap:wrap}
+  input[type=text],input[type=date]{background:var(--panel);border:1px solid var(--line);color:var(--text);
+    font-family:'IBM Plex Sans',sans-serif;font-size:14px;padding:10px 13px;border-radius:9px;outline:none;
+    transition:border-color .15s, box-shadow .15s}
+  input::placeholder{color:var(--dim)}
+  input:focus{border-color:var(--amber-soft);box-shadow:0 0 0 3px rgba(255,176,0,.1)}
+  input[type=date]{color-scheme:dark;font-family:'IBM Plex Mono',monospace;font-size:13px}
+  .grow{flex:1;min-width:150px}
+  .btn{background:var(--amber);color:#1a1305;border:none;font-family:'IBM Plex Mono',monospace;font-weight:700;
+    font-size:12px;letter-spacing:.04em;padding:10px 16px;border-radius:9px;cursor:pointer;
+    transition:transform .1s, filter .15s;white-space:nowrap}
+  .btn:hover{filter:brightness(1.1)}
+  .btn:active{transform:translateY(1px)}
+
+  .list{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);
+    border-radius:12px;overflow:hidden}
+  .row{display:flex;align-items:center;gap:12px;background:var(--panel);padding:14px 14px;position:relative;animation:rise .3s ease both}
+  .row .name{flex:1;font-size:15px}
+  .row.done .name{color:var(--green)}
+  .row.missed .name{color:var(--danger);opacity:.8}
+  .row.taskdone .name{color:var(--dim);text-decoration:line-through}
+  .mark{display:flex;gap:6px;flex-shrink:0}
+  .mb{width:30px;height:30px;border:1.5px solid var(--line);border-radius:8px;background:transparent;
+    cursor:pointer;display:grid;place-items:center;transition:.15s;color:var(--dim)}
+  .mb svg{width:15px;height:15px}
+  .mb.tick:hover{border-color:var(--green);color:var(--green)}
+  .mb.cross:hover{border-color:var(--danger);color:var(--danger)}
+  .row.done .mb.tick{background:var(--green);border-color:var(--green);color:#0a1500}
+  .row.missed .mb.cross{background:var(--danger);border-color:var(--danger);color:#fff}
+  .date-tag{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);flex-shrink:0;
+    border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+  .date-tag.over{color:var(--danger);border-color:rgba(255,59,48,.4)}
+  .date-tag.today{color:var(--amber);border-color:rgba(255,176,0,.4)}
+  .check{width:22px;height:22px;border:1.5px solid var(--dim);border-radius:6px;flex-shrink:0;cursor:pointer;
+    display:grid;place-items:center;transition:.15s}
+  .check:hover{border-color:var(--amber)}
+  .row.taskdone .check{background:var(--amber);border-color:var(--amber)}
+  .check svg{opacity:0;transition:.15s;width:12px;height:12px}
+  .row.taskdone .check svg{opacity:1}
+  .x{width:24px;height:24px;border:none;background:transparent;color:var(--dim);cursor:pointer;font-size:17px;
+    border-radius:5px;line-height:1;transition:.15s;flex-shrink:0;display:none}
+  .row:hover .x{display:block}
+  .x:hover{background:var(--panel-2);color:var(--danger)}
+
+  .group-label{font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.1em;color:var(--amber-soft);
+    text-transform:uppercase;margin:20px 0 9px;display:flex;gap:9px;align-items:center}
+  .group-label::after{content:"";flex:1;height:1px;background:var(--line)}
+  .group-label.over{color:var(--danger)}
+
+  .empty{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--dim);text-align:center;
+    padding:24px;border:1px dashed var(--line);border-radius:12px;letter-spacing:.03em}
+  .hidden{display:none}
+
+  .footnote{margin-top:46px;font-family:'IBM Plex Mono',monospace;font-size:10.5px;color:var(--dim);
+    letter-spacing:.04em;line-height:1.7;border-top:1px solid var(--line);padding-top:16px}
+  .footnote b{color:var(--muted)}
+
+  @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  @media(max-width:600px){.band{grid-template-columns:1fr}#quoteText{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">// PROGRESS<span>.sys</span></div>
+    <div class="clock"><b id="dateStr"></b><br><span id="dayInfo"></span></div>
+  </div>
+
+  <div class="band">
+    <div class="streak">
+      <div class="n cold" id="streakN">0</div>
+      <div class="lbl">day streak</div>
+      <div class="best" id="bestStreak">best &middot; 0</div>
+    </div>
+    <div class="quote">
+      <div class="label">daily_directive</div>
+      <div id="quoteText"></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="today">Today</button>
+    <button class="tab" data-tab="ahead">Days Ahead</button>
+  </div>
+
+  <div id="view-today">
+    <div class="sec-head">
+      <h2><i>$</i> daily_goals</h2>
+      <span class="pill" id="dailyPill">0 / 0</span>
+    </div>
+    <div class="list" id="dailyList"></div>
+    <div class="addrow">
+      <input type="text" id="recName" class="grow" placeholder="Add a recurring daily goal">
+      <button class="btn" id="addRec">+ DAILY</button>
+    </div>
+
+    <div class="sec-head">
+      <h2><i>$</i> due_today</h2>
+      <span class="pill" id="todayTaskPill">0</span>
+    </div>
+    <div id="todayTasks"></div>
+  </div>
+
+  <div id="view-ahead" class="hidden">
+    <div class="sec-head">
+      <h2><i>$</i> things_ahead</h2>
+      <span class="pill" id="aheadPill">0</span>
+    </div>
+    <div class="addrow">
+      <input type="text" id="taskName" class="grow" placeholder="Task to do">
+      <input type="date" id="taskDate">
+      <button class="btn" id="addTask">+ TASK</button>
+    </div>
+    <div id="aheadList"></div>
+  </div>
+
+  <div class="footnote">
+    <b>DATA:</b> saved in this browser only &mdash; open the same file/URL on the same device to keep progress.<br>
+    <b>NOTE:</b> saving is disabled inside the Claude chat preview. Download the file or deploy it, then it remembers everything.
+  </div>
+
+</div>
+
+<script>
+const QUOTES = [
+  "Discipline is just remembering what you actually want.",
+  "The exam doesn't care how you feel. Sit down and start.",
+  "You don't rise to your goals \u2014 you fall to your systems. Build a better one today.",
+  "Every hour you dodge the hard subject, the hard subject gets harder.",
+  "Future you is watching what present you does in the next 25 minutes.",
+  "Motivation is a guest. Discipline is the one who pays rent.",
+  "You're not behind. You're one focused session from being ahead.",
+  "Close the tabs. Open the one that scares you.",
+  "Talent gets you noticed. Showing up daily gets you hired.",
+  "The work you avoid is usually the work that pays.",
+  "Don't study to pass. Study like the next intern reviewing your code is you.",
+  "Hard now, easy later. Easy now, hard forever.",
+  "A small step finished beats a giant plan abandoned.",
+  "The person you want to be is built in the boring hours.",
+  "You can't out-cram a habit. Start the habit.",
+  "Confused means you're learning. Sit in it ten more minutes.",
+  "Nobody's coming to make you do it. That's the freedom and the burden.",
+  "One commit a day still ends with a finished project.",
+  "Read it twice, then build it once. The building is where it sticks.",
+  "Your competition isn't other students. It's your own snooze button.",
+  "Done is a skill. Practice finishing.",
+  "The deadline is real whether you respect it or not.",
+  "Security people get paid to be the one who actually read the docs.",
+  "Trade an hour of scrolling for an hour of building. Compound it.",
+  "You learn the language by breaking it, not by watching it.",
+  "Energy follows action, not the reverse. Move first.",
+  "What you tolerate, you become. Don't tolerate the half-effort.",
+  "The expert was once the beginner who refused to quit on the bug.",
+  "Plan in pencil, execute in ink \u2014 but don't wait for the perfect plan.",
+  "Sleep is part of the study session, not a reward after it.",
+  "If it's important, schedule it. If it's only a wish, it stays a wish.",
+  "Two pages of real notes beat ten pages you'll never reread.",
+  "The grind is quiet. The results are loud. Stay quiet a while longer.",
+  "You don't need more time. You need fewer open loops.",
+  "Be the engineer who can explain it, not just the one who copied it.",
+  "Pressure is a privilege \u2014 it means something is finally at stake.",
+  "Fix the bug, then write down why it happened. That note is the real lesson.",
+  "Consistency is choosing the boring right thing on the boring day.",
+  "Start ugly. Polish later. A blank page polishes into nothing.",
+  "The day you don't feel like it is the day that actually counts."
+];
+
+const KEY="progress_sys_v2";
+let mem=null;
+function canStore(){try{localStorage.setItem("__t","1");localStorage.removeItem("__t");return true}catch(e){return false}}
+const STORE=canStore();
+function load(){
+  const base={recurring:[],tasks:[],history:{}};
+  if(!STORE) return mem||base;
+  try{return Object.assign(base,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){return base}
+}
+function save(){ if(!STORE){mem=state;return} try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){mem=state} }
+let state=load();
+
+const DAY=86400000;
+function key(d){const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0")}
+function today(){return key(new Date())}
+function midnight(s){const x=new Date(s);x.setHours(0,0,0,0);return x.getTime()}
+function daysUntil(s){return Math.round((midnight(s)-midnight(new Date()))/DAY)}
+
+function dayDone(k){
+  if(!state.recurring.length) return false;
+  const h=state.history[k]||{};
+  return state.recurring.every(g=>h[g.id]==="done");
+}
+function currentStreak(){
+  let cur=new Date();
+  if(!dayDone(today())) cur.setDate(cur.getDate()-1);
+  let s=0;
+  while(dayDone(key(cur))){s++;cur.setDate(cur.getDate()-1)}
+  return s;
+}
+function bestStreak(){
+  const keys=Object.keys(state.history);
+  if(!keys.length) return 0;
+  let earliest=keys.reduce((a,b)=>midnight(a)<midnight(b)?a:b);
+  let cur=new Date(earliest), end=new Date(), run=0, best=0;
+  while(midnight(cur)<=midnight(end)){
+    if(dayDone(key(cur))){run++;best=Math.max(best,run)} else run=0;
+    cur.setDate(cur.getDate()+1);
+  }
+  return Math.max(best,currentStreak());
+}
+
+function renderHeader(){
+  const now=new Date();
+  document.getElementById("dateStr").textContent=now.toLocaleDateString(undefined,{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+  const start=new Date(now.getFullYear(),0,0);
+  const doy=Math.floor((now-start)/DAY);
+  const leap=((now.getFullYear()%4===0&&now.getFullYear()%100!==0)||now.getFullYear()%400===0);
+  document.getElementById("dayInfo").textContent="day "+doy+" / "+(leap?366:365);
+  const q=QUOTES[doy%QUOTES.length];
+  const el=document.getElementById("quoteText");el.innerHTML="";
+  let i=0;const cur='<span class="cursor"></span>';
+  (function type(){el.innerHTML=q.slice(0,i)+cur;if(i++<=q.length)setTimeout(type,14)})();
+}
+function renderStreak(){
+  const s=currentStreak();
+  const n=document.getElementById("streakN");
+  n.textContent=s;n.className="n"+(s===0?" cold":"");
+  document.getElementById("bestStreak").textContent="best \u00b7 "+bestStreak();
+}
+
+function renderDaily(){
+  const box=document.getElementById("dailyList");
+  const h=state.history[today()]||{};
+  const done=state.recurring.filter(g=>h[g.id]==="done").length;
+  document.getElementById("dailyPill").textContent=done+" / "+state.recurring.length;
+  if(!state.recurring.length){box.innerHTML='<div class="empty">no daily goals yet \u2014 add one below</div>';return}
+  box.innerHTML="";
+  state.recurring.forEach(g=>{
+    const st=h[g.id];
+    const row=document.createElement("div");
+    row.className="row"+(st==="done"?" done":st==="missed"?" missed":"");
+    row.innerHTML=
+      '<div class="name"></div>'+
+      '<div class="mark">'+
+        '<button class="mb tick" data-id="'+g.id+'" data-a="done" title="Did it"><svg viewBox="0 0 14 14"><path d="M2 7.5L5.5 11L12 3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'+
+        '<button class="mb cross" data-id="'+g.id+'" data-a="missed" title="Missed it"><svg viewBox="0 0 14 14"><path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>'+
+      '</div>'+
+      '<button class="x" data-id="'+g.id+'" data-a="delrec" title="Remove goal">&times;</button>';
+    row.querySelector(".name").textContent=g.text;
+    box.appendChild(row);
+  });
+}
+
+function renderTodayTasks(){
+  const box=document.getElementById("todayTasks");
+  const t0=today();
+  const due=state.tasks.filter(t=>!t.done&&t.date===t0);
+  const over=state.tasks.filter(t=>!t.done&&midnight(t.date)<midnight(new Date()));
+  document.getElementById("todayTaskPill").textContent=(due.length+over.length);
+  let html="";
+  if(over.length){
+    html+='<div class="group-label over">overdue</div><div class="list">';
+    over.sort((a,b)=>midnight(a.date)-midnight(b.date)).forEach(t=>html+=taskRow(t,"over"));
+    html+='</div>';
+  }
+  if(due.length){
+    html+='<div class="group-label">today</div><div class="list">';
+    due.forEach(t=>html+=taskRow(t,"today"));
+    html+='</div>';
+  }
+  if(!due.length&&!over.length) html='<div class="empty">nothing due today \u2014 add dated tasks in Days Ahead</div>';
+  box.innerHTML=html;
+}
+
+function taskRow(t,kind){
+  const d=daysUntil(t.date);
+  let tagCls="",tagTxt="";
+  if(kind==="over"){tagCls="over";tagTxt=Math.abs(d)+"d late"}
+  else if(kind==="today"){tagCls="today";tagTxt="today"}
+  else {tagTxt=(d===1?"tomorrow":d+"d")}
+  return '<div class="row'+(t.done?" taskdone":"")+'">'+
+    '<div class="check" data-id="'+t.id+'" data-a="toggletask"><svg viewBox="0 0 12 12"><path d="M2 6.5L4.5 9L10 3" stroke="#1a1305" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'+
+    '<div class="name">'+escapeHtml(t.text)+'</div>'+
+    '<div class="date-tag '+tagCls+'">'+tagTxt+'</div>'+
+    '<button class="x" data-id="'+t.id+'" data-a="deltask">&times;</button></div>';
+}
+function escapeHtml(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+function renderAhead(){
+  const box=document.getElementById("aheadList");
+  const future=state.tasks.filter(t=>!t.done&&midnight(t.date)>midnight(new Date()))
+    .sort((a,b)=>midnight(a.date)-midnight(b.date));
+  document.getElementById("aheadPill").textContent=future.length;
+  if(!future.length){box.innerHTML='<div class="empty">no upcoming tasks \u2014 add one above</div>';return}
+  let html="",lastKey=null;
+  future.forEach(t=>{
+    if(t.date!==lastKey){
+      if(lastKey!==null) html+='</div>';
+      const lbl=new Date(t.date).toLocaleDateString(undefined,{weekday:"short",day:"2-digit",month:"short"})+" \u00b7 "+(daysUntil(t.date)===1?"tomorrow":daysUntil(t.date)+" days");
+      html+='<div class="group-label">'+lbl+'</div><div class="list">';
+      lastKey=t.date;
+    }
+    html+=taskRow(t,"future");
+  });
+  html+='</div>';
+  box.innerHTML=html;
+}
+
+function renderAll(){renderStreak();renderDaily();renderTodayTasks();renderAhead()}
+
+document.getElementById("addRec").onclick=()=>{
+  const i=document.getElementById("recName");
+  if(!i.value.trim())return;
+  state.recurring.push({id:Date.now()+"",text:i.value.trim()});
+  save();i.value="";renderDaily();renderStreak();
+};
+document.getElementById("recName").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("addRec").click()});
+
+document.getElementById("addTask").onclick=()=>{
+  const n=document.getElementById("taskName"),d=document.getElementById("taskDate");
+  if(!n.value.trim()||!d.value)return;
+  state.tasks.push({id:Date.now()+"",text:n.value.trim(),date:d.value,done:false});
+  save();n.value="";d.value="";renderAhead();renderTodayTasks();
+};
+document.getElementById("taskName").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("taskDate").focus()});
+
+document.body.addEventListener("click",e=>{
+  const el=e.target.closest("[data-a]");if(!el)return;
+  const id=el.dataset.id,a=el.dataset.a,t0=today();
+  if(a==="done"||a==="missed"){
+    if(!state.history[t0])state.history[t0]={};
+    const wasSame=state.history[t0][id]===a;
+    if(wasSame){delete state.history[t0][id]} else {state.history[t0][id]=a}
+    save();renderDaily();renderStreak();
+  }
+  if(a==="delrec"){state.recurring=state.recurring.filter(g=>g.id!==id);save();renderDaily();renderStreak()}
+  if(a==="toggletask"){const t=state.tasks.find(x=>x.id===id);if(t){t.done=!t.done;save();renderTodayTasks();renderAhead()}}
+  if(a==="deltask"){state.tasks=state.tasks.filter(x=>x.id!==id);save();renderTodayTasks();renderAhead()}
+});
+
+document.querySelectorAll(".tab").forEach(tab=>{
+  tab.onclick=()=>{
+    document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    const v=tab.dataset.tab;
+    document.getElementById("view-today").classList.toggle("hidden",v!=="today");
+    document.getElementById("view-ahead").classList.toggle("hidden",v!=="ahead");
+  };
+});
+
+renderHeader();
+renderAll();
+</script>
+</body>
+</html>
